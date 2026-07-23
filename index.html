@@ -389,6 +389,143 @@ body.questionMode #question .modal{
   }
 }
 
+
+/* ===== CORREÇÃO FINAL ANDROID / iOS ===== */
+
+/* Controles independentes: um fica preso à esquerda e o outro à direita. */
+@media (pointer:coarse), (max-width:900px){
+  #mobileControls{
+    display:block !important;
+    position:fixed !important;
+    left:0 !important;
+    right:0 !important;
+    bottom:0 !important;
+    width:100% !important;
+    height:clamp(150px,24vh,190px) !important;
+    padding:8px max(10px,env(safe-area-inset-right))
+            max(10px,env(safe-area-inset-bottom))
+            max(10px,env(safe-area-inset-left)) !important;
+    background:linear-gradient(180deg,rgba(4,29,24,.15),rgba(4,29,24,.96) 30%) !important;
+    overflow:visible !important;
+    z-index:10000 !important;
+    pointer-events:none !important;
+  }
+
+  .dpad{
+    pointer-events:auto !important;
+    position:absolute !important;
+    left:max(10px,env(safe-area-inset-left)) !important;
+    bottom:max(10px,env(safe-area-inset-bottom)) !important;
+    width:clamp(132px,38vw,176px) !important;
+    height:clamp(132px,38vw,176px) !important;
+    display:grid !important;
+    grid-template-columns:repeat(3,1fr) !important;
+    grid-template-rows:repeat(3,1fr) !important;
+    gap:6px !important;
+    margin:0 !important;
+  }
+
+  .dpad button{
+    position:static !important;
+    inset:auto !important;
+    transform:none !important;
+    width:100% !important;
+    height:100% !important;
+    min-width:0 !important;
+    min-height:0 !important;
+    margin:0 !important;
+    padding:0 !important;
+  }
+
+  .dpad .up{grid-column:2 !important;grid-row:1 !important}
+  .dpad .left{grid-column:1 !important;grid-row:2 !important}
+  .dpad .down{grid-column:2 !important;grid-row:2 !important}
+  .dpad .right{grid-column:3 !important;grid-row:2 !important}
+
+  .dpad .up.pressed,
+  .dpad .down.pressed,
+  .dpad .left.pressed,
+  .dpad .right.pressed{
+    transform:translateY(3px) !important;
+  }
+
+  .bombZone{
+    pointer-events:auto !important;
+    position:absolute !important;
+    right:max(12px,env(safe-area-inset-right)) !important;
+    bottom:max(18px,env(safe-area-inset-bottom)) !important;
+    width:auto !important;
+    min-width:0 !important;
+    padding:0 !important;
+    margin:0 !important;
+  }
+
+  #bombBtn{
+    width:clamp(84px,23vw,122px) !important;
+    height:clamp(84px,23vw,122px) !important;
+    margin:0 !important;
+  }
+
+  body{
+    padding-bottom:calc(clamp(150px,24vh,190px) + max(10px,env(safe-area-inset-bottom))) !important;
+  }
+
+  /*
+    A camada escura da pergunta não captura os toques.
+    Apenas a caixa da pergunta captura rolagem; os controles continuam clicáveis.
+  */
+  #question{
+    pointer-events:none !important;
+  }
+  #question .modal{
+    pointer-events:auto !important;
+  }
+  body.questionMode #mobileControls{
+    display:block !important;
+    pointer-events:none !important;
+    z-index:10000 !important;
+  }
+  body.questionMode .dpad,
+  body.questionMode .bombZone,
+  body.questionMode #bombBtn{
+    pointer-events:auto !important;
+  }
+}
+
+@media (pointer:coarse) and (orientation:landscape){
+  #mobileControls{
+    height:100dvh !important;
+    background:transparent !important;
+  }
+  .dpad{
+    width:124px !important;
+    height:124px !important;
+    left:max(8px,env(safe-area-inset-left)) !important;
+    bottom:max(8px,env(safe-area-inset-bottom)) !important;
+    gap:5px !important;
+  }
+  .bombZone{
+    right:max(10px,env(safe-area-inset-right)) !important;
+    bottom:max(14px,env(safe-area-inset-bottom)) !important;
+  }
+  #bombBtn{
+    width:96px !important;
+    height:96px !important;
+  }
+  body{padding-bottom:0 !important;}
+  body.questionMode #question{
+    padding-left:142px !important;
+    padding-right:116px !important;
+    padding-bottom:8px !important;
+  }
+}
+
+@media (max-width:350px) and (orientation:portrait){
+  .dpad{width:124px !important;height:124px !important;gap:4px !important}
+  #bombBtn{width:78px !important;height:78px !important;font-size:33px !important}
+  #bombBtn small{font-size:10px !important}
+}
+
 </style>
 </head>
 <body>
@@ -596,11 +733,13 @@ addEventListener('keyup',e=>{keys[e.key]=false},{passive:true});
 addEventListener('blur',()=>{keys={}});
 
 function bindHoldButton(bt,k){
+ let activeTouch=false;
+
  const press=e=>{
-   if(e.cancelable)e.preventDefault();
+   if(e && e.cancelable)e.preventDefault();
+   if(e && e.stopPropagation)e.stopPropagation();
    bt.classList.add('pressed');
 
-   // Na pergunta, as setas selecionam a alternativa.
    if(qopen){
      keys[k]=false;
      if(!bt.dataset.answerLocked){
@@ -612,28 +751,44 @@ function bindHoldButton(bt,k){
      }
      return;
    }
-
    keys[k]=true;
  };
+
  const release=e=>{
-   if(e&&e.cancelable)e.preventDefault();
+   if(e && e.cancelable)e.preventDefault();
+   if(e && e.stopPropagation)e.stopPropagation();
    keys[k]=false;
    delete bt.dataset.answerLocked;
    bt.classList.remove('pressed');
+   activeTouch=false;
  };
- if(window.PointerEvent){
-   bt.addEventListener('pointerdown',press,{passive:false});
-   bt.addEventListener('pointerup',release,{passive:false});
-   bt.addEventListener('pointercancel',release,{passive:false});
-   bt.addEventListener('pointerleave',release,{passive:false});
- }else{
-   bt.addEventListener('touchstart',press,{passive:false});
-   bt.addEventListener('touchend',release,{passive:false});
-   bt.addEventListener('touchcancel',release,{passive:false});
-   bt.addEventListener('mousedown',press,{passive:false});
-   bt.addEventListener('mouseup',release,{passive:false});
-   bt.addEventListener('mouseleave',release,{passive:false});
- }
+
+ // iPhone/iPad: eventos de toque diretos são mais confiáveis durante o modal.
+ bt.addEventListener('touchstart',e=>{
+   activeTouch=true;
+   press(e);
+ },{passive:false});
+ bt.addEventListener('touchend',release,{passive:false});
+ bt.addEventListener('touchcancel',release,{passive:false});
+
+ // Mouse e aparelhos sem toque.
+ bt.addEventListener('mousedown',e=>{
+   if(activeTouch)return;
+   press(e);
+ },{passive:false});
+ bt.addEventListener('mouseup',release,{passive:false});
+ bt.addEventListener('mouseleave',release,{passive:false});
+
+ // Pointer apenas para caneta/mouse; evita duplicação no Safari móvel.
+ bt.addEventListener('pointerdown',e=>{
+   if(e.pointerType==='touch')return;
+   press(e);
+ },{passive:false});
+ bt.addEventListener('pointerup',e=>{
+   if(e.pointerType==='touch')return;
+   release(e);
+ },{passive:false});
+ bt.addEventListener('pointercancel',release,{passive:false});
 }
 document.querySelectorAll('[data-key]').forEach(bt=>bindHoldButton(bt,bt.dataset.key));
 
@@ -655,12 +810,24 @@ function triggerBomb(e){
  }
  if(!paused&&!questionLock)putBomb(player,true);
 }
-if(window.PointerEvent){
- bombBtn.addEventListener('pointerdown',triggerBomb,{passive:false});
-}else{
- bombBtn.addEventListener('touchstart',triggerBomb,{passive:false});
- bombBtn.addEventListener('click',triggerBomb);
-}
+let bombTouchActive=false;
+bombBtn.addEventListener('touchstart',e=>{
+ bombTouchActive=true;
+ triggerBomb(e);
+},{passive:false});
+bombBtn.addEventListener('touchend',e=>{
+ if(e.cancelable)e.preventDefault();
+ bombTouchActive=false;
+},{passive:false});
+bombBtn.addEventListener('touchcancel',()=>{bombTouchActive=false},{passive:true});
+bombBtn.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='touch'||bombTouchActive)return;
+ triggerBomb(e);
+},{passive:false});
+bombBtn.addEventListener('mousedown',e=>{
+ if(bombTouchActive)return;
+ triggerBomb(e);
+},{passive:false});
 document.addEventListener('touchmove',e=>{
  if(e.target.closest && (e.target.closest('.dpad')||e.target.closest('#bombBtn')))e.preventDefault();
 },{passive:false});
@@ -706,10 +873,6 @@ window.addEventListener('resize',releaseAllMobileControls);
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden)releaseAllMobileControls();
 });
-document.addEventListener('pointerup',releaseAllMobileControls,{passive:true});
-document.addEventListener('pointercancel',releaseAllMobileControls,{passive:true});
-document.addEventListener('touchend',releaseAllMobileControls,{passive:true});
-document.addEventListener('touchcancel',releaseAllMobileControls,{passive:true});
 
 // Em aparelhos móveis, tenta abrir em tela cheia após o aluno apertar INICIAR.
 // iPhone/Safari pode manter o modo adaptado quando a tela cheia real não estiver disponível.
@@ -717,16 +880,9 @@ const originalStartHandler=startBtn.onclick;
 startBtn.onclick=async()=>{
   if(audio?.state==='suspended')await audio.resume().catch(()=>{});
   originalStartHandler();
-  if(matchMedia('(pointer:coarse)').matches){
-    try{
-      const el=document.documentElement;
-      if(el.requestFullscreen && !document.fullscreenElement)await el.requestFullscreen();
-      else document.body.classList.add('pseudoFull');
-    }catch(_){
-      document.body.classList.add('pseudoFull');
-    }
-    setTimeout(()=>window.scrollTo(0,0),100);
-  }
+  // Não força tela cheia automaticamente: no Safari/iOS isso pode bloquear os toques
+  // quando a pergunta aparece. O botão "Tela cheia" continua disponível.
+  setTimeout(()=>window.scrollTo(0,0),100);
 };
 
 init();requestAnimationFrame(loop);
