@@ -205,6 +205,190 @@ body.questionMode #question{padding-bottom:230px}
   #bombBtn{width:94px;height:94px;}
 }
 
+
+/* ===== CORREÇÃO UNIVERSAL: CONTROLES + PERGUNTAS NO iOS ===== */
+
+/* O direcional usa grade real. Assim os quatro botões nunca se sobrepõem. */
+@media (pointer:coarse), (max-width:900px) {
+  .dpad{
+    position:relative !important;
+    display:grid !important;
+    grid-template-columns:repeat(3,1fr) !important;
+    grid-template-rows:repeat(3,1fr) !important;
+    gap:clamp(5px,1.6vw,10px) !important;
+    width:clamp(138px,39vw,184px) !important;
+    height:clamp(138px,39vw,184px) !important;
+    max-width:184px !important;
+    max-height:184px !important;
+    aspect-ratio:1/1 !important;
+  }
+
+  .dpad button{
+    position:static !important;
+    inset:auto !important;
+    transform:none !important;
+    width:100% !important;
+    height:100% !important;
+    min-width:0 !important;
+    min-height:0 !important;
+    padding:0 !important;
+    margin:0 !important;
+    border-radius:clamp(13px,4vw,20px) !important;
+  }
+
+  .dpad .up{
+    grid-column:2 !important;
+    grid-row:1 !important;
+  }
+  .dpad .left{
+    grid-column:1 !important;
+    grid-row:2 !important;
+  }
+  .dpad .down{
+    grid-column:2 !important;
+    grid-row:2 !important;
+  }
+  .dpad .right{
+    grid-column:3 !important;
+    grid-row:2 !important;
+  }
+
+  .dpad .up.pressed,
+  .dpad .down.pressed,
+  .dpad .left.pressed,
+  .dpad .right.pressed{
+    transform:translateY(4px) !important;
+  }
+
+  #mobileControls{
+    grid-template-columns:minmax(138px,184px) minmax(92px,1fr) !important;
+    justify-content:space-between !important;
+    gap:clamp(12px,5vw,50px) !important;
+    overflow:visible !important;
+  }
+
+  .bombZone{
+    min-width:0 !important;
+    padding-left:clamp(8px,3vw,22px) !important;
+  }
+
+  #bombBtn{
+    width:clamp(88px,24vw,126px) !important;
+    height:clamp(88px,24vw,126px) !important;
+    flex:0 0 auto !important;
+  }
+}
+
+/* Em telas muito estreitas, reduz proporcionalmente sem colisão. */
+@media (max-width:360px) and (orientation:portrait){
+  .dpad{
+    width:132px !important;
+    height:132px !important;
+    gap:5px !important;
+  }
+  #mobileControls{
+    grid-template-columns:132px 1fr !important;
+    gap:8px !important;
+    padding-left:6px !important;
+    padding-right:6px !important;
+  }
+  #bombBtn{
+    width:82px !important;
+    height:82px !important;
+    font-size:35px !important;
+  }
+  #bombBtn small{font-size:11px !important;}
+}
+
+/*
+  O modo pseudo-tela-cheia do iPhone coloca #app em z-index 999.
+  A pergunta ficava atrás dele. Agora a pergunta sempre fica acima.
+*/
+#question{
+  position:fixed !important;
+  top:0 !important;
+  right:0 !important;
+  bottom:0 !important;
+  left:0 !important;
+  width:100% !important;
+  height:100% !important;
+  height:100dvh !important;
+  z-index:4000 !important;
+  visibility:visible;
+  opacity:1;
+  -webkit-transform:translateZ(0);
+  transform:translateZ(0);
+  -webkit-overflow-scrolling:touch;
+}
+
+#end{
+  z-index:4000 !important;
+}
+
+body.pseudoFull #question,
+body.pseudoFull #end{
+  position:fixed !important;
+  z-index:4000 !important;
+}
+
+body.questionMode #mobileControls{
+  z-index:5000 !important;
+}
+
+/* Caixa da pergunta compatível com Safari/iOS e telas pequenas. */
+body.questionMode #question{
+  display:flex !important;
+  align-items:flex-start !important;
+  justify-content:center !important;
+  overflow-y:auto !important;
+  overflow-x:hidden !important;
+  padding-top:max(10px,env(safe-area-inset-top)) !important;
+  padding-left:max(10px,env(safe-area-inset-left)) !important;
+  padding-right:max(10px,env(safe-area-inset-right)) !important;
+  padding-bottom:calc(var(--controls-h,180px) + max(18px,env(safe-area-inset-bottom))) !important;
+}
+
+body.questionMode #question .modal{
+  position:relative !important;
+  display:block !important;
+  width:min(94vw,680px) !important;
+  max-height:calc(100dvh - var(--controls-h,180px) - 28px) !important;
+  overflow-y:auto !important;
+  margin:0 auto !important;
+  -webkit-overflow-scrolling:touch;
+  transform:translateZ(0);
+}
+
+@supports not (height:100dvh){
+  #question{height:100vh !important;}
+  body.questionMode #question .modal{
+    max-height:calc(100vh - var(--controls-h,180px) - 28px) !important;
+  }
+}
+
+/* Paisagem: mantém pergunta entre os controles laterais. */
+@media (pointer:coarse) and (orientation:landscape){
+  .dpad{
+    width:126px !important;
+    height:126px !important;
+    gap:5px !important;
+  }
+  #mobileControls{
+    grid-template-columns:126px 1fr !important;
+  }
+  body.questionMode #question{
+    padding-top:8px !important;
+    padding-bottom:8px !important;
+    padding-left:clamp(140px,21vw,195px) !important;
+    padding-right:clamp(126px,19vw,180px) !important;
+    align-items:center !important;
+  }
+  body.questionMode #question .modal{
+    max-height:calc(100dvh - 16px) !important;
+    width:min(100%,680px) !important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -234,7 +418,7 @@ body.questionMode #question{padding-bottom:230px}
  <div class="note">Teclado: setas ou WASD • Espaço para bomba</div>
 </div>
 
-<div id="question"><div class="modal"><h2 id="qtext"></h2><div class="timer"><div id="bar"></div></div><div id="answers"></div><div id="feedback"></div></div></div>
+<div id="question" aria-hidden="true" style="visibility:hidden;opacity:0"><div class="modal"><h2 id="qtext"></h2><div class="timer"><div id="bar"></div></div><div id="answers"></div><div id="feedback"></div></div></div>
 <div id="end"><div class="modal" style="text-align:center"><h1 id="endTitle"></h1><p id="stats"></p><button class="primary" onclick="location.reload()">JOGAR NOVAMENTE</button></div></div>
 
 <script>
@@ -312,7 +496,12 @@ function putBomb(owner,ask=true){if(!owner.alive||owner.active>=owner.maxBombs)r
 function questionFor(b){
  qopen=true;questionLock=true;keys={};document.body.classList.add('questionMode');
  let q=nextQ(),done=false,startT=performance.now();currentQuestion=q;
- question.style.display='flex';qtext.textContent=q.pergunta;feedback.textContent='';answers.innerHTML='';bar.style.width='100%';
+ question.style.display='flex';
+ question.style.visibility='visible';
+ question.style.opacity='1';
+ question.setAttribute('aria-hidden','false');
+ void question.offsetHeight;
+ qtext.textContent=q.pergunta;feedback.textContent='';answers.innerHTML='';bar.style.width='100%';
  let timer=setInterval(()=>{
    let left=10-(performance.now()-startT)/1000;
    bar.style.width=Math.max(0,left*10)+'%';
@@ -345,6 +534,9 @@ function questionFor(b){
  }
  function close(){
    question.style.display='none';
+   question.style.visibility='hidden';
+   question.style.opacity='0';
+   question.setAttribute('aria-hidden','true');
    qopen=false;questionLock=false;currentQuestionFinish=null;currentQuestion=null;keys={};document.body.classList.remove('questionMode');
    last=performance.now();
  }
